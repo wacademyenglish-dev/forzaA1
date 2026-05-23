@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFSTATION: HORIZON FESTIVAL</title>
+    <!-- Fonts: Montserrat for clean UI, Orbitron for Racing/Tech -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;0,900;1,400&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ws: {
+                            bg: '#0f172a',        
+                            panel: 'rgba(15, 23, 42, 0.85)',      
+                            pink: '#ec4899',     /* Horizon Pink */
+                            cyan: '#06b6d4',     /* Horizon Cyan */
+                            yellow: '#eab308',   /* Credits Gold */
+                            danger: '#ef4444',
+                            textMain: '#f8fafc',
+                            muted: '#94a3b8'
+                        }
+                    },
+                    fontFamily: {
+                        epic: ['Orbitron', 'sans-serif'],
+                        base: ['Montserrat', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* HORIZON FESTIVAL AESTHETIC */
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            margin: 0;
+            background-image: 
+                radial-gradient(circle at top right, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at bottom left, rgba(6, 182, 212, 0.15) 0%, transparent 50%),
+                url("https://www.transparenttextures.com/patterns/cubes.png");
+        }
+
+        /* Speed Lines / Confetti Effect */
+        body::before {
+            content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+            background-image: 
+                linear-gradient(90deg, transparent 95%, rgba(236, 72, 153, 0.2) 96%, transparent 97%),
+                linear-gradient(90deg, transparent 20%, rgba(6, 182, 212, 0.2) 21%, transparent 22%);
+            background-size: 200px 100%;
+            animation: speedLines 2s linear infinite;
+            opacity: 0.3;
+        }
+        @keyframes speedLines { 0% { background-position: 0 0; } 100% { background-position: -200px 0; } }
+
+        h1, h2, h3, .font-epic { font-family: 'Orbitron', sans-serif; letter-spacing: 1px; }
+
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-8px); } 100% { transform: translateY(0px); } }
+
+        /* Horizon UI Panels */
+        .ws-panel {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(2, 6, 23, 0.95));
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(6, 182, 212, 0.3);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(236, 72, 153, 0.05);
+            border-radius: 12px; 
+            transition: all 0.3s ease; position: relative;
+        }
+
+        /* Neon Borders */
+        .ws-panel.pink-border { border-color: #ec4899; box-shadow: 0 10px 30px rgba(0,0,0,0.9), inset 0 0 20px rgba(236, 72, 153, 0.2); }
+        .ws-panel.cyan-border { border-color: #06b6d4; box-shadow: 0 10px 30px rgba(0,0,0,0.9), inset 0 0 20px rgba(6, 182, 212, 0.2); }
+        .ws-panel.yellow-border { border-color: #eab308; box-shadow: 0 10px 30px rgba(0,0,0,0.9), inset 0 0 20px rgba(234, 179, 8, 0.2); }
+
+        /* Racing Buttons */
+        .ws-btn {
+            background: linear-gradient(to right, #0ea5e9, #06b6d4); 
+            color: #fff; font-family: 'Orbitron', sans-serif; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.1em;
+            border: none; border-radius: 8px; 
+            padding: 0.75rem 2rem; box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4);
+            transition: all 0.2s; cursor: pointer; position: relative;
+        }
+        .ws-btn:hover { background: linear-gradient(to right, #ec4899, #db2777); box-shadow: 0 0 20px rgba(236, 72, 153, 0.6); transform: scale(1.05); }
+        .ws-btn:active { transform: scale(0.95); }
+
+        .ws-btn.dark { background: #1e293b; color: #f8fafc; border: 1px solid #475569; box-shadow: none;}
+        .ws-btn.dark:hover { background: #334155; border-color: #06b6d4; color: #06b6d4; }
+
+        /* Level Layout */
+        .level {
+            display: none; opacity: 0; width: 100%; min-height: 100%;
+            flex-direction: column; position: relative; z-index: 10; padding: 1.5rem;
+        }
+        .level.active { display: flex; animation: fadeLevel 0.5s ease-out forwards; }
+        .level.active::before, .level.active::after { content: ''; margin: auto; }
+        
+        .page-content {
+            margin: auto; width: 100%; max-width: 900px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; flex-shrink: 0; padding: 1rem 0;
+        }
+
+        @keyframes fadeLevel { 0% { opacity: 0; transform: scale(0.98); } 100% { opacity: 1; transform: scale(1); } }
+
+        /* Loading Screen */
+        #loading-screen {
+            position: fixed; inset: 0; background: #0f172a; z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            opacity: 1; transition: opacity 0.8s ease-in-out;
+        }
+
+        /* Class Selection (Garage) */
+        .class-card {
+            transition: all 0.3s; cursor: pointer; border: 2px solid #334155;
+            background: #1e293b; filter: grayscale(100%); border-radius: 12px;
+        }
+        .class-card:hover { filter: grayscale(0%); transform: translateY(-5px); border-color: #ec4899; }
+        .class-card.selected { filter: grayscale(0%); border-color: #ec4899; box-shadow: 0 0 30px rgba(236, 72, 153, 0.4); background: rgba(236, 72, 153, 0.1); }
+
+        /* Damage & Praise */
+        #damage-overlay {
+            position: fixed; inset: 0; pointer-events: none; z-index: 9000; opacity: 0; transition: opacity 0.3s;
+            box-shadow: inset 0 0 100px rgba(239, 68, 68, 0.8); background: rgba(239, 68, 68, 0.15);
+        }
+        .take-damage { animation: flashCrash 0.5s forwards; }
+        @keyframes flashCrash { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+        .toast-anim { animation: toastUp 2.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes toastUp {
+            0% { transform: translate(-50%, 20px) scale(0.8); opacity: 0; }
+            10% { transform: translate(-50%, 0) scale(1.1); opacity: 1; filter: drop-shadow(0 0 15px rgba(6, 182, 212, 0.6)); }
+            15% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+            90% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -20px) scale(0.8); opacity: 0; }
+        }
+
+        .speaking-starter {
+            background: rgba(6, 182, 212, 0.1); border-left: 4px solid #06b6d4;
+            padding: 0.75rem 1rem; border-radius: 0 8px 8px 0; margin-top: 10px;
+            font-family: 'Montserrat', sans-serif; font-size: 1.1rem; color: #f8fafc; font-weight: bold;
+        }
+
+        /* Interactive Garage Mechanics */
+        .loot-item { cursor: pointer; transition: all 0.3s; transform-origin: center; position: relative; background: rgba(0,0,0,0.5); padding: 1.5rem; border-radius: 12px; border: 1px solid #334155;}
+        .loot-item:hover { transform: scale(1.05) translateY(-5px); border-color: #06b6d4; box-shadow: 0 0 20px rgba(6,182,212,0.3); }
+        .loot-item.looted { opacity: 0.6; pointer-events: none; border-color: #22c55e; background: rgba(34, 197, 94, 0.1); }
+
+        /* Engine Tuning Minigame */
+        .tuning-container { position: relative; width: 150px; height: 150px; margin: 0 auto 2rem auto; }
+        .tuning-gear { width: 100%; height: 100%; border: 8px dashed #475569; border-radius: 50%; animation: spin 8s linear infinite; }
+        .tuning-core { position: absolute; inset: 15px; background: #1e293b; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 4px solid #ec4899; box-shadow: inset 0 0 20px #000; transition: all 0.3s;}
+        .tuning-core.tuned { background: #06b6d4; border-color: #fff; box-shadow: 0 0 40px #06b6d4; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        
+        .word-bank-btn { background: #1e293b; border: 2px solid #06b6d4; color: #fff; transition: all 0.2s; cursor: pointer; font-family: 'Orbitron', sans-serif; padding: 0.75rem 1.5rem; font-weight: bold; border-radius: 8px;}
+        .word-bank-btn:hover { background: #06b6d4; color: #000; box-shadow: 0 0 15px rgba(6, 182, 212, 0.6); transform: translateY(-2px);}
+        .word-bank-btn.hidden-word { opacity: 0; pointer-events: none; transform: scale(0.8); }
+
+        .nav-bar { width: 100%; max-width: 7xl; display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 1rem 0 1rem; flex-shrink: 0; margin-top: auto; z-index: 20; }
+    </style>
+</head>
+<body class="flex flex-col h-screen w-screen selection:bg-ws-pink selection:text-white">
+
+    <div id="damage-overlay"></div>
+
+    <!-- LOADING SCREEN -->
+    <div id="loading-screen">
+        <div class="relative w-full max-w-sm md:max-w-md mx-auto mb-8 animate-float flex flex-col items-center">
+            <div class="absolute inset-0 bg-ws-pink blur-[80px] opacity-30 pointer-events-none"></div>
+            <!-- Horizon Cover -->
+            <img src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2483190/3c05b21ad51cf3b20c6dc521dcffe93646c7e50d/page_bg_raw.jpg?t=1778870245" alt="Horizon Festival Cover" class="relative z-10 w-full h-auto object-cover rounded-xl shadow-[0_0_40px_rgba(236,72,153,0.5)] border-2 border-ws-pink">
+            <h1 class="text-4xl md:text-6xl font-epic font-black text-white mt-6 tracking-widest text-center drop-shadow-[0_0_15px_#ec4899]">HORIZON</h1>
+            <p class="text-xl font-epic text-ws-cyan tracking-[0.3em] uppercase mt-2">Festival</p>
+        </div>
+        
+        <button id="start-btn" onclick="pressStart()" class="font-epic text-xl font-bold text-white bg-ws-pink border-2 border-pink-700 px-12 py-4 hover:bg-pink-400 hover:scale-105 transition-all uppercase tracking-widest z-20 shadow-[0_0_20px_rgba(236,72,153,0.6)] rounded-lg">Start Engines</button>
+        
+        <div id="loading-ui" class="hidden flex-col items-center mt-4 z-20">
+            <i class="fas fa-circle-notch text-ws-cyan text-4xl mb-4 animate-spin"></i>
+            <p class="font-epic text-ws-cyan tracking-widest uppercase text-sm animate-pulse mb-3 drop-shadow-md">Loading Map...</p>
+            <p class="font-base text-gray-400 text-sm border border-gray-800 p-3 bg-black/80 max-w-sm text-center shadow-inner rounded">Level A1: Absolute Beginner. Colors, Size, Speed.</p>
+        </div>
+    </div>
+
+    <!-- PRAISE SYSTEM -->
+    <div id="praise-popup" class="fixed top-[12%] left-1/2 hidden z-[10000] pointer-events-none transform -translate-x-1/2">
+        <div class="bg-slate-900/95 px-8 py-3 border-2 border-ws-cyan flex items-center gap-4 shadow-[0_0_40px_rgba(6,182,212,0.4)] rounded-full">
+            <span id="praise-icon" class="text-3xl drop-shadow-md">🏎️</span>
+            <span id="praise-text" class="text-ws-cyan font-bold text-lg md:text-xl uppercase tracking-widest font-epic text-shadow"></span>
+        </div>
+    </div>
+
+    <!-- DM TOOLS (FESTIVAL DIRECTOR) -->
+    <div id="dm-tools" class="fixed top-[80px] left-4 z-50">
+        <button onclick="toggleTools()" class="bg-slate-900 text-ws-yellow w-12 h-12 rounded-full flex items-center justify-center shadow-[0_0_15px_rgba(234,179,8,0.4)] hover:scale-110 transition border border-ws-yellow">
+            <i class="fas fa-star text-xl"></i>
+        </button>
+        <div id="tools-panel" class="absolute top-14 left-0 ws-panel p-6 w-80 hidden flex-col gap-4 border-l-4 border-l-ws-yellow">
+            <h3 class="font-epic text-ws-yellow text-lg tracking-widest border-b border-yellow-500/20 pb-2 text-center">FESTIVAL DIRECTOR</h3>
+            
+            <div class="grid grid-cols-2 gap-2 mt-2">
+                <button onclick="addXP(10)" class="ws-btn dark py-2 text-sm rounded">+10 CREDITS</button>
+                <button onclick="addXP(50)" class="ws-btn dark py-2 text-sm rounded">+50 CREDITS</button>
+            </div>
+            
+            <button onclick="damageArmor()" class="bg-red-900/50 border border-red-500 text-red-400 hover:bg-red-600 hover:text-white py-3 text-sm flex items-center justify-center gap-2 mt-2 rounded font-epic transition-colors">
+                <i class="fas fa-wrench"></i> INFLICT DAMAGE
+            </button>
+        </div>
+    </div>
+
+    <!-- TOP HUD -->
+    <header class="h-16 shrink-0 bg-slate-900/95 backdrop-blur-md border-b-2 border-ws-pink/50 z-40 flex items-center justify-between px-4 md:px-8 relative shadow-lg">
+        <div class="flex items-center gap-4 md:gap-6">
+            <!-- Car Condition (HP) -->
+            <div class="bg-black/80 px-4 py-2 rounded-lg border border-gray-700 flex items-center gap-2 shadow-inner">
+                <i class="fas fa-shield-alt text-ws-cyan text-xl drop-shadow-[0_0_5px_#06b6d4]" id="hp-1"></i>
+                <i class="fas fa-shield-alt text-ws-cyan text-xl drop-shadow-[0_0_5px_#06b6d4]" id="hp-2"></i>
+                <i class="fas fa-shield-alt text-ws-cyan text-xl drop-shadow-[0_0_5px_#06b6d4]" id="hp-3"></i>
+            </div>
+            <div class="flex flex-col hidden sm:flex">
+                <span class="text-[9px] text-gray-400 font-epic tracking-widest uppercase font-bold">Driver</span>
+                <span id="hud-player-name" class="text-xs text-white font-bold font-epic uppercase tracking-wider">Teacher</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 md:gap-4">
+            <!-- Credits (XP) -->
+            <div class="flex items-center gap-2 bg-black/80 px-4 py-2 rounded-lg border border-ws-yellow/30 hidden lg:flex shadow-inner">
+                <i class="fas fa-coins text-ws-yellow drop-shadow-[0_0_5px_#eab308]"></i>
+                <span id="xp-counter" class="font-epic text-lg text-white tracking-widest">0 CR</span>
+            </div>
+            
+            <button onclick="toggleFullscreen()" class="font-base text-[10px] md:text-xs font-bold text-gray-400 hover:text-white transition-colors uppercase tracking-widest hidden sm:block border border-gray-700 px-3 py-1.5 rounded">
+                [ Fullscreen ]
+            </button>
+
+            <button onclick="toggleNotes()" class="font-epic text-[10px] md:text-xs font-bold ws-btn dark py-2 px-4">
+                📱 PHONE
+            </button>
+        </div>
+    </header>
+
+    <!-- WHITEBOARD (PHONE/NOTES) -->
+    <div id="notes-panel" class="fixed top-16 bottom-16 right-0 w-full max-w-sm bg-slate-900/95 backdrop-blur-2xl border-l-4 border-ws-pink z-50 translate-x-full flex flex-col shadow-[-10px_0px_30px_rgba(0,0,0,0.8)] transition-transform duration-400 text-white">
+        <div class="p-4 border-b border-ws-pink/30 bg-slate-950 flex justify-between items-center shrink-0">
+            <h2 class="font-bold uppercase tracking-widest text-sm md:text-base flex items-center gap-2 text-ws-pink font-epic drop-shadow-sm">
+                📱 Horizon App
+            </h2>
+            <button onclick="toggleNotes()" class="text-gray-400 hover:text-white font-black text-2xl px-2 transition-colors">✕</button>
+        </div>
+        <div class="flex-1 w-full p-4 overflow-hidden flex flex-col bg-slate-900">
+            <p class="text-[10px] font-epic text-gray-500 uppercase tracking-widest mb-2 px-1">Race Notes...</p>
+            <textarea id="class-notes" class="flex-1 w-full bg-black/50 text-ws-cyan border border-slate-700 rounded-lg outline-none p-4 font-base text-lg leading-relaxed resize-none placeholder-gray-600 shadow-inner" placeholder="> Type vocabulary here..."></textarea>
+        </div>
+    </div>
+
+    <main class="flex-1 w-full relative z-10 overflow-y-auto scroll-smooth pt-4 pb-16 double-click-area">
+        <div class="w-full h-full relative" id="levels-container">
+            
+            <!-- PAGE 1: TEACHER'S GUIDE -->
+            <section class="level active">
+                <div class="page-content">
+                    <h2 class="font-epic font-bold tracking-widest mb-2 uppercase text-sm text-ws-pink">Teacher's Guide</h2>
+                    <h1 class="text-4xl md:text-6xl font-epic font-bold text-white mb-6 tracking-tight">Mission Briefing</h1>
+                    
+                    <div class="ws-panel p-8 max-w-2xl w-full text-lg leading-relaxed text-gray-300 text-left border-l-4 border-ws-pink">
+                        <p class="mb-4 font-bold text-xl border-b border-gray-700 pb-3 text-white uppercase font-epic flex items-center gap-3">
+                            <span class="text-2xl">🏁</span> Target: Absolute Beginner (A1).
+                        </p>
+                        <p class="mb-5 font-base">Welcome to the Horizon Festival! The language is very simple. Use visual cues. Keep sentences short.</p>
+                        <div class="bg-black/50 p-5 border border-gray-700 rounded-lg shadow-inner">
+                            <h3 class="font-epic uppercase text-sm mb-3 text-ws-cyan tracking-widest font-bold">Grammar Goals:</h3>
+                            <ul class="list-none pl-1 space-y-3 font-base text-base">
+                                <li class="flex items-center gap-3"><span class="text-xl">🎨</span> <strong>Adjectives:</strong> Red, Blue, Big, Small, Fast, Slow.</li>
+                                <li class="flex items-center gap-3"><span class="text-xl">🚗</span> <strong>Verb To Have:</strong> "I have a car", "It has wheels".</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <div class="w-32"></div>
+                    <button onclick="nextPage()" class="ws-btn px-10 py-4 text-lg">ENTER THE FESTIVAL <i class="fas fa-arrow-right ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 2: CAR SELECTION -->
+            <section class="level">
+                <div class="page-content">
+                    <h2 class="font-epic text-4xl md:text-5xl text-white mb-4 text-center tracking-widest drop-shadow-[0_0_15px_rgba(236,72,153,0.4)]">CHOOSE YOUR CAR</h2>
+                    <p class="text-xl text-gray-400 font-base text-center mb-10">"Choose one car for the race."</p>
+                    
+                    <div class="max-w-5xl w-full">
+                        <input type="text" id="player-name-input" placeholder="YOUR NAME" class="bg-black/80 border-2 border-ws-cyan/50 text-white text-center font-epic text-2xl py-4 px-8 uppercase tracking-widest focus:border-ws-cyan outline-none w-full mb-10 rounded-lg">
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="class-card p-8 text-center" onclick="selectClass('SPORTS CAR', 'fa-car-side', this)">
+                                <i class="fas fa-car-side text-5xl text-ws-cyan mb-4 drop-shadow-md"></i>
+                                <h3 class="font-epic text-2xl text-white mb-2 tracking-widest">SPORTS CAR</h3>
+                                <p class="text-gray-400 font-base border-t border-gray-700 pt-4">Very fast.</p>
+                            </div>
+                            <div class="class-card p-8 text-center" onclick="selectClass('OFF-ROAD', 'fa-truck-monster', this)">
+                                <i class="fas fa-truck-monster text-5xl text-ws-yellow mb-4 drop-shadow-md"></i>
+                                <h3 class="font-epic text-2xl text-white mb-2 tracking-widest">OFF-ROAD</h3>
+                                <p class="text-gray-400 font-base border-t border-gray-700 pt-4">Big and strong.</p>
+                            </div>
+                            <div class="class-card p-8 text-center" onclick="selectClass('CLASSIC', 'fa-car', this)">
+                                <i class="fas fa-car text-5xl text-ws-pink mb-4 drop-shadow-md"></i>
+                                <h3 class="font-epic text-2xl text-white mb-2 tracking-widest">CLASSIC</h3>
+                                <p class="text-gray-400 font-base border-t border-gray-700 pt-4">Old but cool.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button id="btn-confirm-char" onclick="confirmCharacter()" class="ws-btn px-10 py-4 text-lg disabled-btn" disabled>CONFIRM CAR <i class="fas fa-check ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 3: WARM UP 1 (Colors) -->
+            <section class="level">
+                <div class="page-content">
+                    <h2 class="font-epic font-bold tracking-widest mb-2 uppercase text-sm text-ws-cyan">Warm Up</h2>
+                    <h1 class="text-3xl md:text-5xl font-bold font-epic text-white mb-8 tracking-tight">Colors</h1>
+                    
+                    <div class="ws-panel p-8 max-w-2xl w-full text-center hover:border-ws-cyan transition-colors">
+                        <span class="text-6xl mb-6 block drop-shadow-lg">🎨</span>
+                        <p class="text-3xl font-bold mb-8 text-white leading-relaxed font-base">
+                            "What color is your favorite car?"
+                        </p>
+                        <div class="bg-black/50 p-5 rounded-lg border-l-4 border-ws-cyan text-left shadow-inner">
+                            <p class="font-bold text-ws-cyan font-epic text-xs mb-3 tracking-widest uppercase">🗣️ Talk:</p>
+                            <div class="speaking-starter">"My favorite color is [ red / blue / black ]."</div>
+                            <div class="speaking-starter">"I like [ pink / yellow / white ] cars."</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="nextPage()" class="ws-btn px-8 py-4 text-lg">NEXT <i class="fas fa-arrow-right ml-2"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 4: WARM UP 2 (Speed) -->
+            <section class="level">
+                <div class="page-content">
+                    <h2 class="font-epic font-bold tracking-widest mb-2 uppercase text-sm text-ws-pink">Warm Up</h2>
+                    <h1 class="text-3xl md:text-5xl font-bold font-epic text-white mb-8 tracking-tight">Speed</h1>
+                    
+                    <div class="ws-panel p-8 max-w-2xl w-full text-center hover:border-ws-pink transition-colors">
+                        <span class="text-6xl mb-6 block drop-shadow-lg">🛣️</span>
+                        <p class="text-3xl font-bold mb-8 text-white leading-relaxed font-base">
+                            "Do you like fast cars or slow cars?"
+                        </p>
+                        <div class="bg-black/50 p-5 rounded-lg border-l-4 border-ws-pink text-left shadow-inner">
+                            <p class="font-bold text-ws-pink font-epic text-xs mb-3 tracking-widest uppercase">🗣️ Talk:</p>
+                            <div class="speaking-starter !border-ws-pink !bg-pink-900/20">"I like [ fast / slow ] cars."</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="nextPage()" class="ws-btn px-8 py-4 text-lg">THE GARAGE <i class="fas fa-wrench ml-2"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 5: ACTIVE VOCABULARY (Interactive Garage) -->
+            <section class="level">
+                <div class="page-content">
+                    <h2 class="font-epic font-bold tracking-widest mb-2 uppercase text-sm text-ws-yellow drop-shadow-md">Horizon Garage</h2>
+                    <h1 class="text-4xl md:text-5xl font-bold font-epic text-white mb-6 tracking-tight">Inspect the Car</h1>
+                    <p class="text-lg font-base bg-black/60 px-6 py-3 border border-ws-yellow/30 mb-8 text-gray-300 rounded-lg shadow-inner font-bold">Click the car parts to learn the words.</p>
+
+                    <div class="ws-panel p-8 md:p-12 w-full max-w-4xl bg-black/60 border-t-4 border-ws-yellow shadow-[0_0_30px_rgba(234,179,8,0.15)]">
+                        <div class="flex justify-center gap-6 md:gap-10 flex-wrap" id="loot-container">
+                            
+                            <!-- Part 1 -->
+                            <div class="loot-item flex flex-col items-center w-40" onclick="lootItem(this, 'WHEELS', 'Rodas', 'The car has 4 wheels.')">
+                                <i class="fas fa-dharmachakra text-6xl text-gray-400 drop-shadow-[0_0_10px_#9ca3af] mb-4"></i>
+                                <span class="font-epic font-bold text-base text-white mt-2">Part 1</span>
+                            </div>
+
+                            <!-- Part 2 -->
+                            <div class="loot-item flex flex-col items-center w-40" onclick="lootItem(this, 'ENGINE', 'Motor', 'The engine is fast.')">
+                                <i class="fas fa-cogs text-6xl text-ws-cyan drop-shadow-[0_0_10px_#06b6d4] mb-4"></i>
+                                <span class="font-epic font-bold text-base text-white mt-2">Part 2</span>
+                            </div>
+
+                            <!-- Part 3 -->
+                            <div class="loot-item flex flex-col items-center w-40" onclick="lootItem(this, 'PAINT', 'Pintura', 'The paint is red.')">
+                                <i class="fas fa-paint-roller text-6xl text-ws-pink drop-shadow-[0_0_10px_#ec4899] mb-4"></i>
+                                <span class="font-epic font-bold text-base text-white mt-2">Part 3</span>
+                            </div>
+
+                        </div>
+
+                        <!-- Display Area -->
+                        <div id="loot-display" class="mt-10 bg-black/80 border border-gray-700 p-6 min-h-[120px] flex items-center justify-center hidden rounded-lg shadow-inner text-left"></div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button id="btn-loot-next" onclick="nextPage()" class="ws-btn px-10 py-4 text-lg hidden fade-in">NEXT <i class="fas fa-arrow-right ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 6: PRE-VIDEO WARNING -->
+            <section class="level">
+                <div class="page-content">
+                    <div class="max-w-4xl ws-panel p-16 md:p-20 text-center w-full relative border-t-4 border-ws-cyan">
+                        <i class="fas fa-play-circle text-6xl md:text-7xl text-ws-cyan mb-10 drop-shadow-[0_0_20px_#06b6d4] animate-pulse"></i>
+                        <h2 class="font-epic font-bold text-4xl md:text-5xl text-white mb-8 leading-relaxed tracking-widest uppercase">
+                            The Horizon Festival
+                        </h2>
+                        <p class="text-2xl font-base text-gray-300 font-bold">Watch the video.</p>
+                        <p class="text-lg text-ws-cyan mt-4 font-epic">Look at the cars. Look at the colors.</p>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="nextPage()" class="ws-btn px-12 py-5 text-xl uppercase">WATCH VIDEO</button>
+                </div>
+            </section>
+
+            <!-- PAGE 7: THE TRAILER -->
+            <section class="level h-full">
+                <div class="page-content h-full w-full max-w-5xl mx-auto justify-center">
+                    <h2 class="font-epic font-bold tracking-[0.2em] mb-2 uppercase text-sm text-ws-pink text-center drop-shadow-md">Gameplay</h2>
+                    <h1 class="text-3xl md:text-4xl font-bold font-epic uppercase mb-6 text-center text-white">Forza Horizon</h1>
+                    
+                    <div class="w-full aspect-video border-2 border-gray-700 shadow-[0_0_30px_rgba(0,0,0,0.8)] relative shrink-0 bg-black p-1 rounded-xl">
+                        <!-- Forza Horizon Trailer -->
+                        <iframe class="w-full h-full rounded-lg" src="https://www.youtube.com/embed/pWw-UENvdTw?rel=0" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="nextPage()" class="ws-btn px-10 py-4 text-lg">NEXT <i class="fas fa-arrow-right ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 8: POST-VIDEO IMPRESSIONS -->
+            <section class="level">
+                <div class="page-content">
+                    <h2 class="font-epic font-bold tracking-widest mb-2 uppercase text-sm text-ws-yellow">Debriefing</h2>
+                    <h1 class="text-3xl md:text-5xl font-bold font-epic text-white mb-8 tracking-tight">Video Impressions</h1>
+                    
+                    <div class="ws-panel p-8 max-w-3xl w-full text-center border-t-4 border-ws-yellow">
+                        <span class="text-6xl mb-6 block">🎬</span>
+                        <p class="text-3xl font-bold mb-8 text-white leading-relaxed font-base">
+                            "What did you see?"
+                        </p>
+                        <div class="bg-black/50 p-5 rounded-lg border border-gray-700 text-left shadow-inner">
+                            <p class="font-bold text-ws-yellow font-epic text-xs mb-3 tracking-widest uppercase">🗣️ Speak:</p>
+                            <div class="speaking-starter !border-ws-yellow !bg-yellow-900/20">"I saw a [ red / blue ] car."</div>
+                            <div class="speaking-starter !border-ws-yellow !bg-yellow-900/20">"I saw a [ fast / slow ] car."</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="nextPage()" class="ws-btn px-8 py-4 text-lg">LEARN GRAMMAR <i class="fas fa-book ml-2"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 9: GRAMMAR INTRO (ADJECTIVES - Color) -->
+            <section class="level">
+                <div class="page-content">
+                    <h2 class="font-epic font-bold tracking-widest mb-2 uppercase text-sm text-ws-cyan">Rules</h2>
+                    <h1 class="text-3xl md:text-5xl font-bold font-epic text-white mb-8 tracking-tight">Colors</h1>
+                    
+                    <div class="ws-panel p-8 max-w-3xl mx-auto w-full text-left shadow-lg border-l-4 border-ws-cyan">
+                        <p class="text-xl font-bold mb-6 text-white font-base">In English, the Color is <strong class="text-ws-cyan">BEFORE</strong> the object.</p>
+                        
+                        <div class="bg-black/80 p-6 rounded-lg space-y-5 font-base shadow-inner border border-gray-700">
+                            <p class="text-sm font-epic text-gray-400 uppercase tracking-widest">Color + Object</p>
+                            
+                            <div class="border-t border-gray-700 pt-4 mt-4 space-y-4">
+                                <p class="text-2xl text-white font-bold">
+                                    "A <span class="text-ws-cyan">red</span> car."
+                                </p>
+                                <p class="text-2xl text-white font-bold">
+                                    "A <span class="text-ws-cyan">blue</span> paint."
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="nextPage()" class="ws-btn px-12 py-5 text-lg">NEXT <i class="fas fa-arrow-right ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 10: GRAMMAR INTRO (ADJECTIVES - Size) -->
+            <section class="level">
+                <div class="page-content">
+                    <h2 class="font-epic font-bold tracking-widest mb-2 uppercase text-sm text-ws-pink">Rules</h2>
+                    <h1 class="text-3xl md:text-5xl font-bold font-epic text-white mb-8 tracking-tight">Size</h1>
+                    
+                    <div class="ws-panel p-8 max-w-3xl mx-auto w-full text-left shadow-lg border-l-4 border-ws-pink">
+                        <p class="text-xl font-bold mb-6 text-white font-base">Big (Grande) / Small (Pequeno).</p>
+                        <p class="text-xl font-bold mb-6 text-white font-base">The Size is <strong class="text-ws-pink">BEFORE</strong> the object.</p>
+                        
+                        <div class="bg-black/80 p-6 rounded-lg space-y-5 font-base shadow-inner border border-gray-700">
+                            <p class="text-sm font-epic text-gray-400 uppercase tracking-widest">Size + Object</p>
+                            
+                            <div class="border-t border-gray-700 pt-4 mt-4 space-y-4">
+                                <p class="text-2xl text-white font-bold">
+                                    "A <span class="text-ws-pink">big</span> car."
+                                </p>
+                                <p class="text-2xl text-white font-bold">
+                                    "<span class="text-ws-pink">Small</span> wheels."
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="nextPage()" class="ws-btn px-12 py-5 text-lg">NEXT <i class="fas fa-arrow-right ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 11: GRAMMAR INTRO (ADJECTIVES - Speed) -->
+            <section class="level">
+                <div class="page-content">
+                    <h2 class="font-epic font-bold tracking-widest mb-2 uppercase text-sm text-ws-yellow">Rules</h2>
+                    <h1 class="text-3xl md:text-5xl font-bold font-epic text-white mb-8 tracking-tight">Speed</h1>
+                    
+                    <div class="ws-panel p-8 max-w-3xl mx-auto w-full text-left shadow-lg border-l-4 border-ws-yellow">
+                        <p class="text-xl font-bold mb-6 text-white font-base">Fast (Rápido) / Slow (Devagar).</p>
+                        
+                        <div class="bg-black/80 p-6 rounded-lg space-y-5 font-base shadow-inner border border-gray-700">
+                            <p class="text-sm font-epic text-gray-400 uppercase tracking-widest">Speed + Object</p>
+                            
+                            <div class="border-t border-gray-700 pt-4 mt-4 space-y-4">
+                                <p class="text-2xl text-white font-bold">
+                                    "A <span class="text-ws-yellow">fast</span> engine."
+                                </p>
+                                <p class="text-2xl text-white font-bold">
+                                    "A <span class="text-ws-yellow">slow</span> car."
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="nextPage()" class="ws-btn px-12 py-5 text-lg">TEST <i class="fas fa-fist-raised ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 12: TRIAL 1 (CHOOSE COLOR) -->
+            <section class="level">
+                <div class="page-content">
+                    <div class="max-w-4xl w-full">
+                        <h2 class="font-epic text-3xl md:text-4xl text-white mb-8 text-center tracking-widest uppercase">TRIAL 1</h2>
+                        <div class="ws-panel p-10 md:p-14 w-full text-center bg-black/50 border-t-4 border-t-ws-cyan">
+                            <p class="text-xl md:text-2xl text-gray-300 mb-8 font-base font-bold">Choose the correct sentence:</p>
+                            <div class="bg-black/80 p-8 rounded-lg border border-gray-700 mb-8 shadow-inner">
+                                <p class="text-2xl md:text-4xl text-white font-bold tracking-wide font-base">"I see a ________."</p>
+                            </div>
+                            <div class="grid grid-cols-1 gap-4 max-w-xl mx-auto font-epic">
+                                <button onclick="checkTrialAnswer(this, true)" class="ws-btn dark py-5 text-xl text-center rounded-lg">A) red car</button>
+                                <button onclick="checkTrialAnswer(this, false)" class="ws-btn dark py-5 text-xl text-center rounded-lg">B) car red</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="nextPage()" class="ws-btn px-10 py-4 text-lg">CONTINUE <i class="fas fa-arrow-right ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 13: TRIAL 2 (CHOOSE SIZE/SPEED) -->
+            <section class="level">
+                <div class="page-content">
+                    <div class="max-w-4xl w-full">
+                        <h2 class="font-epic text-3xl md:text-4xl text-white mb-8 text-center tracking-widest uppercase">TRIAL 2</h2>
+                        <div class="ws-panel p-10 md:p-14 w-full text-center bg-black/50 border-t-4 border-t-ws-pink">
+                            <p class="text-xl md:text-2xl text-gray-300 mb-8 font-base font-bold">Choose the correct sentence:</p>
+                            <div class="bg-black/80 p-8 rounded-lg border border-gray-700 mb-8 shadow-inner">
+                                <p class="text-2xl md:text-4xl text-white font-bold tracking-wide font-base">"The car has ________."</p>
+                            </div>
+                            <div class="grid grid-cols-1 gap-4 max-w-xl mx-auto font-epic">
+                                <button onclick="checkTrialAnswer(this, false)" class="ws-btn dark py-5 text-xl text-center rounded-lg">A) wheels big</button>
+                                <button onclick="checkTrialAnswer(this, true)" class="ws-btn dark py-5 text-xl text-center rounded-lg">B) big wheels</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="nextPage()" class="ws-btn px-10 py-4 text-lg">CONTINUE <i class="fas fa-arrow-right ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 14: GRAMMAR INTRO (TO HAVE - I/You) -->
+            <section class="level">
+                <div class="page-content">
+                    <h2 class="font-epic font-bold tracking-widest mb-2 uppercase text-sm text-ws-cyan">Rules</h2>
+                    <h1 class="text-3xl md:text-5xl font-bold font-epic text-white mb-8 tracking-tight">To Have</h1>
+                    
+                    <div class="ws-panel p-8 max-w-3xl mx-auto w-full text-left shadow-lg border-l-4 border-ws-cyan">
+                        <p class="text-xl font-bold mb-6 text-white font-base">Use <strong class="text-ws-cyan font-epic">HAVE</strong> to talk about possession.</p>
+                        
+                        <div class="bg-black/80 p-6 rounded-lg space-y-5 font-base shadow-inner border border-gray-700">
+                            
+                            <div>
+                                <p class="text-sm text-gray-400 uppercase tracking-widest mb-2 font-bold font-epic">I / You / We / They</p>
+                                <p class="text-3xl font-bold text-white mb-4">Use <span class="text-ws-cyan">HAVE</span></p>
+                                <p class="text-2xl text-white font-bold mb-2">"I <span class="text-ws-cyan">have</span> a fast car."</p>
+                                <p class="text-2xl text-white font-bold">"You <span class="text-ws-cyan">have</span> new wheels."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="nextPage()" class="ws-btn px-12 py-5 text-lg">NEXT <i class="fas fa-arrow-right ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 15: GRAMMAR INTRO (TO HAVE - He/She/It) -->
+            <section class="level">
+                <div class="page-content">
+                    <h2 class="font-epic font-bold tracking-widest mb-2 uppercase text-sm text-ws-pink">Rules</h2>
+                    <h1 class="text-3xl md:text-5xl font-bold font-epic text-white mb-8 tracking-tight">To Have (He/She/It)</h1>
+                    
+                    <div class="ws-panel p-8 max-w-3xl mx-auto w-full text-left shadow-lg border-l-4 border-ws-pink">
+                        <p class="text-xl font-bold mb-6 text-white font-base">For singular objects (The Car) use <strong class="text-ws-pink font-epic">HAS</strong>.</p>
+                        
+                        <div class="bg-black/80 p-6 rounded-lg space-y-5 font-base shadow-inner border border-gray-700">
+                            
+                            <div>
+                                <p class="text-sm text-gray-400 uppercase tracking-widest mb-2 font-bold font-epic">He / She / It (The Car)</p>
+                                <p class="text-3xl font-bold text-white mb-4">Use <span class="text-ws-pink">HAS</span></p>
+                                <p class="text-2xl text-white font-bold mb-2">"It <span class="text-ws-pink">has</span> a big engine."</p>
+                                <p class="text-2xl text-white font-bold">"He <span class="text-ws-pink">has</span> a classic car."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="nextPage()" class="ws-btn px-12 py-5 text-lg">TEST <i class="fas fa-fist-raised ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 16: TRIAL 3 (HAS VS HAVE) -->
+            <section class="level">
+                <div class="page-content">
+                    <div class="max-w-4xl w-full">
+                        <h2 class="font-epic text-3xl md:text-4xl text-white mb-8 text-center tracking-widest uppercase">TRIAL 3</h2>
+                        <div class="ws-panel p-10 md:p-14 w-full text-center bg-black/50 border-t-4 border-t-ws-yellow">
+                            <p class="text-xl md:text-2xl text-gray-300 mb-8 font-base font-bold">Choose the correct verb for "It" (The car):</p>
+                            <div class="bg-black/80 p-8 rounded-lg border border-gray-700 mb-8 shadow-inner">
+                                <p class="text-2xl md:text-4xl text-white font-bold tracking-wide font-base">"The car ________ a big engine."</p>
+                            </div>
+                            <div class="grid grid-cols-1 gap-4 max-w-xl mx-auto font-epic">
+                                <button onclick="checkTrialAnswer(this, false)" class="ws-btn dark py-5 text-xl text-center rounded-lg">A) have</button>
+                                <button onclick="checkTrialAnswer(this, true)" class="ws-btn dark py-5 text-xl text-center rounded-lg">B) has</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="nextPage()" class="ws-btn px-10 py-4 text-lg">CONTINUE <i class="fas fa-arrow-right ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 17: TRIAL 4 (TUNE UP MINIGAME) -->
+            <section class="level">
+                <div class="page-content">
+                    <h2 class="font-epic text-3xl md:text-4xl text-ws-cyan mb-6 text-center tracking-widest uppercase">TRIAL 4: TUNE-UP</h2>
+                    <p class="text-gray-300 text-xl font-base font-bold mb-8 text-center">Click the words in the correct order to form the sentence.</p>
+                    
+                    <div class="ws-panel p-10 w-full max-w-5xl text-center bg-black/60 border border-ws-cyan shadow-[0_0_30px_rgba(6,182,212,0.1)]">
+                        
+                        <!-- Tuning Visual -->
+                        <div class="tuning-container">
+                            <div class="tuning-gear" id="tune-spin"></div>
+                            <div class="tuning-core" id="tune-core">
+                                <i class="fas fa-wrench text-4xl text-white" id="wrench-icon"></i>
+                            </div>
+                        </div>
+
+                        <div id="sentence-display" class="min-h-[4rem] border-b-2 border-dashed border-ws-cyan bg-black/80 mb-10 flex flex-wrap gap-4 items-center justify-center text-3xl font-base font-bold text-white p-4 transition-all rounded-lg shadow-inner"></div>
+
+                        <div id="word-bank" class="flex flex-wrap justify-center gap-4 max-w-3xl mx-auto">
+                            <button class="word-bank-btn" onclick="selectWordBank(this)">car.</button>
+                            <button class="word-bank-btn" onclick="selectWordBank(this)">red</button>
+                            <button class="word-bank-btn" onclick="selectWordBank(this)">a</button>
+                            <button class="word-bank-btn" onclick="selectWordBank(this)">have</button>
+                            <button class="word-bank-btn" onclick="selectWordBank(this)">I</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="resetWordBank()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-undo mr-2"></i> Reset</button>
+                    <button onclick="nextPage()" class="ws-btn px-10 py-4 text-lg">CONTINUE <i class="fas fa-arrow-right ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 18: ROLEPLAY INTRO -->
+            <section class="level">
+                <div class="page-content">
+                    <div class="w-full max-w-5xl">
+                        <h2 class="text-4xl md:text-6xl font-epic text-ws-pink mb-10 text-center tracking-widest drop-shadow-[0_0_15px_rgba(236,72,153,0.5)]">PHASE VI: THE RACE</h2>
+                        <div class="ws-panel p-16 w-full text-center border-t-4 border-t-ws-pink bg-[radial-gradient(ellipse_at_center,rgba(236,72,153,0.1)_0%,transparent_70%)] relative overflow-hidden">
+                            <i class="fas fa-flag-checkered text-9xl text-white/5 absolute -bottom-10 -right-10"></i>
+                            <p class="text-3xl text-white mb-8 leading-relaxed font-epic font-bold">
+                                "The race is starting."
+                            </p>
+                            <p class="text-xl text-gray-400 mb-12 font-base font-bold">Speak to continue.</p>
+                            <button onclick="nextPage()" class="ws-btn border-2 px-12 py-5 text-2xl rounded-lg">START ENGINE <i class="fas fa-tachometer-alt ml-4"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <div class="w-32"></div>
+                </div>
+            </section>
+
+            <!-- PAGE 19: ROLEPLAY 1 (Director) -->
+            <section class="level">
+                <div class="page-content">
+                    <h2 class="font-epic font-bold tracking-widest mb-2 uppercase text-sm text-ws-cyan animate-pulse">Roleplay</h2>
+                    <h1 class="text-4xl md:text-5xl font-bold font-epic text-white mb-8 tracking-tight">Start Line</h1>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto">
+                        <div class="flex-1 ws-panel p-8 flex flex-col justify-center text-left border-t-4 border-ws-cyan bg-black/60 shadow-2xl">
+                            <h3 class="text-2xl font-bold mb-2 uppercase text-ws-cyan font-epic">Teacher</h3>
+                            <p class="text-xs tracking-widest mb-6 font-bold uppercase font-epic text-gray-500">Plays: Director</p>
+                            <p class="text-2xl italic mb-4 font-bold text-white">"Welcome! Are you ready?"</p>
+                        </div>
+                        
+                        <div class="flex-1 ws-panel p-8 flex flex-col justify-center text-left border-t-4 border-ws-pink shadow-[0_0_20px_rgba(236,72,153,0.15)]">
+                            <h3 class="text-2xl font-bold mb-2 uppercase text-ws-pink font-epic">Student</h3>
+                            <p class="text-xs tracking-widest mb-6 font-bold uppercase font-epic text-gray-500">Plays: Driver</p>
+                            <p class="text-sm font-bold text-gray-400 mb-2">Answer:</p>
+                            <p class="text-2xl italic font-bold text-white">"Yes, I am ready!"</p>
+                            
+                            <!-- Class Prompts -->
+                            <div id="prompt-sports car" class="class-speech-prompt hidden mt-6 border-l-4 border-ws-cyan bg-cyan-900/20 p-4 rounded">
+                                <p class="text-ws-cyan font-epic tracking-widest mb-1 text-sm"><i class="fas fa-car-side"></i> SPORTS CAR</p>
+                                <p class="text-white font-base font-bold text-lg">"I have a fast car."</p>
+                            </div>
+                            <div id="prompt-off-road" class="class-speech-prompt hidden mt-6 border-l-4 border-ws-yellow bg-yellow-900/20 p-4 rounded">
+                                <p class="text-ws-yellow font-epic tracking-widest mb-1 text-sm"><i class="fas fa-truck-monster"></i> OFF-ROAD</p>
+                                <p class="text-white font-base font-bold text-lg">"I have a big car."</p>
+                            </div>
+                            <div id="prompt-classic" class="class-speech-prompt hidden mt-6 border-l-4 border-ws-pink bg-pink-900/20 p-4 rounded">
+                                <p class="text-ws-pink font-epic tracking-widest mb-1 text-sm"><i class="fas fa-car"></i> CLASSIC</p>
+                                <p class="text-white font-base font-bold text-lg">"I have a classic car."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="addXP(10); nextPage()" class="ws-btn px-10 py-4 text-lg">NEXT <i class="fas fa-arrow-right ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 20: ROLEPLAY 2 (Rival) -->
+            <section class="level">
+                <div class="page-content">
+                    <h2 class="font-epic font-bold tracking-widest mb-2 uppercase text-sm text-ws-yellow animate-pulse">Roleplay</h2>
+                    <h1 class="text-4xl md:text-5xl font-bold font-epic text-white mb-8 tracking-tight">The Rival</h1>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto">
+                        <div class="flex-1 ws-panel p-8 flex flex-col justify-center text-left border-t-4 border-ws-yellow bg-black/60 shadow-2xl">
+                            <h3 class="text-2xl font-bold mb-2 uppercase text-ws-yellow font-epic">Teacher</h3>
+                            <p class="text-xs tracking-widest mb-6 font-bold uppercase font-epic text-gray-500">Plays: Rival</p>
+                            <p class="text-2xl italic mb-4 font-bold text-white">"Your car is slow. You cannot win!"</p>
+                        </div>
+                        
+                        <div class="flex-1 ws-panel p-8 flex flex-col justify-center text-left border-t-4 border-ws-cyan shadow-[0_0_20px_rgba(6,182,212,0.15)]">
+                            <h3 class="text-2xl font-bold mb-2 uppercase text-ws-cyan font-epic">Student</h3>
+                            <p class="text-xs tracking-widest mb-6 font-bold uppercase font-epic text-gray-500">Plays: Driver</p>
+                            <p class="text-sm font-bold text-gray-400 mb-2">Answer:</p>
+                            <p class="text-2xl italic font-bold text-white">"No! My car <span class="text-ws-cyan underline decoration-2">is fast</span>!"</p>
+                            
+                            <div class="speaking-starter mt-6">"Let's race!"</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="addXP(10); nextPage()" class="ws-btn px-10 py-4 text-lg">NEXT <i class="fas fa-arrow-right ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 21: ROLEPLAY 3 (Finish line) -->
+            <section class="level">
+                <div class="page-content">
+                    <h2 class="font-epic font-bold tracking-widest mb-2 uppercase text-sm text-ws-pink animate-pulse">Roleplay</h2>
+                    <h1 class="text-4xl md:text-5xl font-bold font-epic text-white mb-8 tracking-tight">Finish Line</h1>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto">
+                        <div class="flex-1 ws-panel p-8 flex flex-col justify-center text-left border-t-4 border-ws-pink bg-black/60 shadow-2xl">
+                            <h3 class="text-2xl font-bold mb-2 uppercase text-ws-pink font-epic">Teacher</h3>
+                            <p class="text-xs tracking-widest mb-6 font-bold uppercase font-epic text-gray-500">Plays: Director</p>
+                            <p class="text-2xl italic mb-4 font-bold text-white">"You are the winner! Here is your prize."</p>
+                        </div>
+                        
+                        <div class="flex-1 ws-panel p-8 flex flex-col justify-center text-left border-t-4 border-ws-yellow shadow-[0_0_20px_rgba(234,179,8,0.15)]">
+                            <h3 class="text-2xl font-bold mb-2 uppercase text-ws-yellow font-epic">Student</h3>
+                            <p class="text-xs tracking-widest mb-6 font-bold uppercase font-epic text-gray-500">Plays: Driver</p>
+                            <p class="text-sm font-bold text-gray-400 mb-2">Answer (Use HAVE):</p>
+                            <p class="text-2xl italic font-bold text-white">"Thank you! I <span class="text-ws-yellow underline decoration-2">have</span> the prize!"</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="addXP(10); nextPage()" class="ws-btn px-10 py-4 text-lg">FINISH <i class="fas fa-flag-checkered ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 22: MISSION SUCCESS -->
+            <section class="level">
+                <div class="page-content">
+                    <div class="w-full max-w-5xl text-center flex flex-col items-center">
+                        <i class="fas fa-trophy text-[8rem] text-ws-yellow mb-8 drop-shadow-[0_0_50px_rgba(234,179,8,0.6)]"></i>
+                        <h2 class="text-5xl md:text-7xl font-epic font-bold text-white mb-8 tracking-tight">YOU WON!</h2>
+                        <div class="ws-panel p-10 md:p-14 bg-black/60 border border-ws-yellow/30 max-w-4xl w-full shadow-inner">
+                            <p class="text-2xl md:text-3xl text-gray-200 font-base font-bold leading-relaxed mb-8">
+                                Congratulations! You are the champion.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="nextPage()" class="ws-btn px-12 py-5 text-xl shadow-[0_0_30px_rgba(234,179,8,0.4)]">NEXT <i class="fas fa-arrow-right ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 23: REAL LIFE -->
+            <section class="level">
+                <div class="page-content">
+                    <h2 class="font-epic font-bold tracking-widest mb-2 uppercase text-sm text-ws-cyan">Discussion</h2>
+                    <h1 class="text-3xl md:text-5xl font-bold font-epic text-white mb-8 tracking-tight">Real Life</h1>
+                    
+                    <div class="ws-panel p-8 max-w-3xl w-full text-center border-t-4 border-ws-cyan">
+                        <span class="text-6xl mb-6 block">🚘</span>
+                        <p class="text-3xl font-bold mb-8 text-white leading-relaxed font-base">
+                            "Do you have a car in real life?"
+                        </p>
+                        <div class="bg-black/50 p-5 rounded-lg border border-gray-700 text-left shadow-inner">
+                            <p class="font-bold text-ws-cyan font-epic text-xs mb-3 tracking-widest uppercase">🗣️ Speak:</p>
+                            <div class="speaking-starter !border-ws-cyan !bg-cyan-900/20">"Yes, I have a car. It is [ color ]."</div>
+                            <div class="speaking-starter !border-ws-cyan !bg-cyan-900/20">"No, I don't have a car."</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="nextPage()" class="ws-btn px-8 py-4 text-lg">HOMEWORK <i class="fas fa-book ml-2"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 24: HOMEWORK / SIDE QUEST -->
+            <section class="level">
+                <div class="page-content">
+                    <h2 class="font-epic font-bold tracking-widest mb-2 uppercase text-sm text-ws-pink">Assignment</h2>
+                    <h1 class="text-3xl md:text-5xl font-bold font-epic text-white mb-8 tracking-tight">Design your Car</h1>
+                    
+                    <div class="ws-panel p-8 max-w-3xl mx-auto w-full relative bg-black border border-ws-pink text-left">
+                        <div class="absolute -top-3 -right-3 bg-ws-pink text-black font-bold uppercase tracking-widest px-3 py-1 text-xs font-epic">HOMEWORK</div>
+                        <p class="text-xl font-bold mb-4 text-white font-base">
+                            "Write 4 sentences about your dream car."
+                        </p>
+                        <ul class="list-disc pl-5 text-lg font-bold space-y-2 text-gray-400 font-base">
+                            <li>Write 2 sentences using <strong class="text-ws-cyan">Adjectives</strong> (e.g. "My car is red.").</li>
+                            <li>Write 2 sentences using <strong class="text-ws-yellow">Has/Have</strong> (e.g. "It has big wheels.").</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="nav-bar">
+                    <button onclick="prevPage()" class="text-gray-500 hover:text-white uppercase font-epic tracking-widest transition text-sm"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+                    <button onclick="nextPage()" class="ws-btn px-12 py-5 text-xl">TURN OFF ENGINE <i class="fas fa-power-off ml-3"></i></button>
+                </div>
+            </section>
+
+            <!-- PAGE 25: SAVE POINT / RATING -->
+            <section class="level">
+                <div class="page-content items-center text-center">
+                    <h2 class="font-epic font-bold tracking-widest mb-2 uppercase text-sm text-gray-500">Festival Admin</h2>
+                    <h1 class="text-5xl md:text-7xl font-black font-epic text-white mb-10 tracking-tight">LOG OUT</h1>
+
+                    <div class="space-y-4 max-w-xl w-full text-lg font-bold text-left mb-10 text-gray-300 font-base">
+                        <label class="flex items-center gap-4 p-4 ws-panel bg-black rounded-lg border border-gray-700">
+                            <input type="checkbox" class="w-5 h-5 accent-ws-pink" checked disabled>
+                            <span class="mt-1 text-white">Adjectives Learned.</span>
+                        </label>
+                        <label class="flex items-center gap-4 p-4 ws-panel bg-black rounded-lg border border-gray-700">
+                            <input type="checkbox" class="w-5 h-5 accent-ws-pink" checked disabled>
+                            <span class="mt-1 text-white">Have/Has Learned.</span>
+                        </label>
+                    </div>
+
+                    <div class="border-t border-gray-800 pt-8 w-full flex flex-col items-center max-w-2xl mx-auto">
+                        <p class="mb-5 text-lg font-bold text-gray-400 uppercase tracking-widest font-epic">Class Rating:</p>
+                        <div class="flex justify-center gap-3 md:gap-6 mb-6">
+                            <button onclick="rate(1)" class="game-rating text-5xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">⭐</button>
+                            <button onclick="rate(2)" class="game-rating text-5xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">⭐</button>
+                            <button onclick="rate(3)" class="game-rating text-5xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">⭐</button>
+                            <button onclick="rate(4)" class="game-rating text-5xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">⭐</button>
+                            <button onclick="rate(5)" class="game-rating text-5xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">⭐</button>
+                        </div>
+                        <div id="rat-hub" class="hidden p-3 ws-panel bg-black rounded-lg font-bold text-sm text-center uppercase tracking-widest text-ws-yellow w-max mx-auto font-epic border border-ws-yellow/30">> RATED <span id="star-c" class="text-white mx-2 font-bold text-xl"></span> STARS.</div>
+                        
+                        <button onclick="location.reload();" class="mt-10 ws-btn py-3 px-8 text-lg">
+                            RESTART
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="fixed bottom-0 left-0 w-full h-10 bg-[#0f172a] border-t-2 border-[#1e293b] z-40 flex items-center justify-center px-4 md:px-6 transition-colors">
+        <div class="flex-1 flex flex-col items-center justify-center px-4 md:px-12">
+            <div class="flex justify-between w-full max-w-xl mb-1">
+                <span class="text-[10px] font-epic text-gray-500 font-bold tracking-widest uppercase">Progress</span>
+                <span class="text-[10px] font-epic text-white font-bold tracking-widest uppercase">STAGE <span id="level-num" class="text-ws-cyan text-xs mx-1">1</span>/25</span>
+            </div>
+            <div class="w-full max-w-xl bg-gray-900 h-1.5 rounded-full overflow-hidden border border-gray-700 shadow-inner">
+                <div id="xp-bar" class="h-full bg-ws-cyan w-0 transition-all duration-500 shadow-[0_0_10px_#06b6d4]"></div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- 1. Pagination Logic ---
+        let currentLevel = 0;
+        const levels = document.querySelectorAll('.level');
+        const totalLevels = levels.length; 
+
+        function updateUI() {
+            document.getElementById('level-num').innerText = (currentLevel + 1);
+            const xpBar = document.getElementById('xp-bar');
+            if(totalLevels > 1) xpBar.style.width = `${(currentLevel / (totalLevels - 1)) * 100}%`;
+            
+            const iframes = document.querySelectorAll('iframe');
+            iframes.forEach(iframe => { const src = iframe.src; iframe.src = src; });
+            document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToLevel(i) {
+            if (i < 0 || i >= totalLevels) return;
+            levels.forEach(l => l.classList.remove('active'));
+            currentLevel = i;
+            levels[currentLevel].classList.add('active');
+            updateUI();
+        }
+
+        function nextPage() { goToLevel(currentLevel + 1); }
+        function prevPage() { goToLevel(currentLevel - 1); }
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight') nextPage();
+            if(e.key === 'ArrowLeft') prevPage();
+        });
+
+        // --- 2. START & TOOLS ---
+        function pressStart() {
+            document.getElementById('start-btn').classList.add('hidden');
+            document.getElementById('loading-ui').classList.remove('hidden');
+            document.getElementById('loading-ui').classList.add('flex');
+            setTimeout(() => {
+                const screen = document.getElementById('loading-screen');
+                screen.style.opacity = '0';
+                setTimeout(() => { screen.style.display = 'none'; }, 800);
+            }, 2000); 
+        }
+
+        function toggleFullscreen() {
+            const doc = window.document;
+            const docEl = doc.documentElement;
+            const req = docEl.requestFullscreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+            const exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+            try {
+                if (!doc.fullscreenElement) { req ? req.call(docEl) : null; } 
+                else { exit ? exit.call(doc) : null; }
+            } catch (err) {}
+        }
+
+        function toggleNotes() {
+            const notes = document.getElementById('notes-panel');
+            notes.classList.toggle('translate-x-full');
+        }
+
+        function toggleTools() {
+            const panel = document.getElementById('tools-panel');
+            panel.classList.toggle('hidden');
+            panel.classList.toggle('flex');
+        }
+
+        function triggerPraise(main, icon) {
+            const popup = document.getElementById('praise-popup');
+            document.getElementById('praise-text').innerText = main;
+            document.getElementById('praise-icon').innerText = icon;
+            popup.classList.remove('hidden');
+            popup.classList.remove('toast-anim');
+            void popup.offsetWidth; 
+            popup.classList.add('toast-anim');
+            setTimeout(() => { popup.classList.add('hidden'); }, 3000); 
+        }
+
+        // --- 3. CLASS & XP & HP ---
+        let playerClass = "";
+        let playerName = "Driver";
+        let hp = 3;
+        let credits = 0;
+
+        function selectClass(className, iconClass, btnElement) {
+            document.querySelectorAll('.class-card').forEach(c => c.classList.remove('selected'));
+            btnElement.classList.add('selected');
+            playerClass = className;
+            document.getElementById('btn-confirm-char').disabled = false;
+            document.getElementById('btn-confirm-char').classList.remove('disabled-btn');
+        }
+
+        function confirmCharacter() {
+            const nameInput = document.getElementById('player-name-input').value.trim();
+            if(nameInput) playerName = nameInput;
+            document.getElementById('hud-player-name').innerText = `${playerName} [${playerClass}]`;
+            
+            document.querySelectorAll('.class-speech-prompt').forEach(el => el.classList.add('hidden'));
+            const p = document.getElementById(`prompt-${playerClass.toLowerCase()}`);
+            if(p) p.classList.remove('hidden');
+
+            addXP(10);
+            nextPage();
+        }
+
+        function addXP(amount) {
+            credits += amount;
+            const xpCounter = document.getElementById('xp-counter');
+            xpCounter.innerText = `${credits} CR`;
+            xpCounter.classList.add('text-ws-yellow', 'scale-125');
+            setTimeout(() => xpCounter.classList.remove('text-ws-yellow', 'scale-125'), 300);
+        }
+
+        function damageArmor() {
+            if(hp > 0) {
+                const hpIcon = document.getElementById(`hp-${hp}`);
+                if(hpIcon) {
+                    hpIcon.classList.replace('text-ws-cyan', 'text-gray-700');
+                    hpIcon.classList.remove('drop-shadow-[0_0_5px_#06b6d4]');
+                }
+                hp--;
+            }
+            const overlay = document.getElementById('damage-overlay');
+            overlay.classList.remove('hidden', 'take-damage');
+            void overlay.offsetWidth;
+            overlay.classList.add('take-damage', 'block');
+            setTimeout(() => overlay.classList.remove('block', 'take-damage'), 500);
+        }
+
+        // --- Interactive Looting (Page 5) ---
+        let lootedItems = 0;
+        function lootItem(el, title, desc, ex) {
+            if(el.classList.contains('looted')) return;
+            el.classList.add('looted');
+            
+            const display = document.getElementById('loot-display');
+            display.innerHTML = `
+                <div class="fade-in text-left">
+                    <h3 class="font-epic text-2xl text-ws-cyan mb-2">${title}</h3>
+                    <p class="font-base font-bold text-lg text-white mb-2">${desc}</p>
+                    <p class="font-base text-sm text-gray-400 italic">"${ex}"</p>
+                </div>
+            `;
+            display.classList.remove('hidden');
+            
+            triggerPraise('PART SCANNED', '🔍');
+            addXP(5);
+            lootedItems++;
+            
+            if(lootedItems === 3) {
+                document.getElementById('btn-loot-next').classList.remove('hidden');
+            }
+        }
+
+        function checkTrialAnswer(btn, isCorrect) {
+            const siblings = btn.parentElement.children;
+            for(let s of siblings) {
+                s.classList.remove('bg-ws-cyan', 'text-black');
+                s.classList.add('bg-dark', 'text-white');
+            }
+            if(isCorrect) {
+                btn.classList.replace('bg-dark', 'bg-ws-cyan');
+                btn.classList.replace('text-white', 'text-black');
+                addXP(10);
+                triggerPraise('CORRECT', '✔️');
+            } else {
+                btn.classList.replace('bg-dark', 'bg-ws-danger');
+                btn.classList.replace('text-white', 'text-white');
+                damageArmor();
+                setTimeout(() => {
+                    btn.classList.replace('bg-ws-danger', 'bg-dark');
+                }, 1000);
+            }
+        }
+
+        // --- Tuning Mechanic ---
+        let selectedWords = [];
+        const targetSentence = ["I", "have", "a", "red", "car."];
+        function selectWordBank(btn) {
+            const word = btn.innerText;
+            selectedWords.push({word: word, btn: btn});
+            btn.classList.add('hidden-word');
+            renderSentence();
+            
+            // Spin lock visual
+            document.getElementById('tune-spin').style.animationDuration = '1s';
+            setTimeout(()=> document.getElementById('tune-spin').style.animationDuration = '8s', 500);
+
+            let isCorrectSoFar = true;
+            for(let i=0; i<selectedWords.length; i++) {
+                if(selectedWords[i].word !== targetSentence[i]) isCorrectSoFar = false;
+            }
+
+            const display = document.getElementById('sentence-display');
+            if(!isCorrectSoFar) {
+                display.classList.add('text-ws-danger', 'border-ws-danger');
+                display.classList.replace('text-white', 'text-ws-danger');
+                damageArmor();
+                setTimeout(() => {
+                    display.classList.remove('text-ws-danger', 'border-ws-danger');
+                    display.classList.replace('text-ws-danger', 'text-white');
+                    resetWordBank();
+                }, 600);
+            } else if(selectedWords.length === targetSentence.length) {
+                display.classList.replace('text-white', 'text-ws-cyan');
+                
+                // Unlock animation
+                document.getElementById('tune-core').classList.add('tuned');
+                document.getElementById('wrench-icon').classList.replace('text-ws-pink', 'text-white');
+
+                addXP(50);
+                triggerPraise('ENGINE TUNED', '🔧');
+            }
+        }
+
+        function renderSentence() {
+            const display = document.getElementById('sentence-display');
+            if(display) display.innerText = selectedWords.map(sw => sw.word).join(" ");
+        }
+
+        function resetWordBank() {
+            selectedWords.forEach(sw => sw.btn.classList.remove('hidden-word'));
+            selectedWords = [];
+            renderSentence();
+            const display = document.getElementById('sentence-display');
+            if(display) {
+                display.classList.replace('text-ws-cyan', 'text-white');
+                document.getElementById('tune-core').classList.remove('tuned');
+                document.getElementById('wrench-icon').classList.replace('text-white', 'text-ws-pink');
+            }
+        }
+
+        function rate(n) {
+            const drops = document.querySelectorAll('.game-rating');
+            drops.forEach((d, i) => {
+                d.classList.toggle('grayscale', i >= n);
+                d.classList.toggle('opacity-30', i >= n);
+                if(i < n) d.style.filter = "drop-shadow(0 0 10px #eab308)";
+                else d.style.filter = "none";
+            });
+            document.getElementById('rat-hub').classList.remove('hidden');
+            document.getElementById('star-c').innerText = n;
+            triggerPraise('DATA RECORDED', '✅');
+        }
+
+        const notesTextarea = document.getElementById('class-notes');
+        if(localStorage.getItem('wolfstation_forza_notes')) notesTextarea.value = localStorage.getItem('wolfstation_forza_notes');
+        notesTextarea.addEventListener('input', () => localStorage.setItem('wolfstation_forza_notes', notesTextarea.value));
+        
+        updateUI();
+    </script>
+</body>
+</html>
